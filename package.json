@@ -1,0 +1,32 @@
+{
+  "name": "ai-bridge-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "prisma:generate": "prisma generate",
+    "prisma:studio": "prisma studio",
+    "prisma:format": "prisma format",
+    "prisma:validate": "prisma validate",
+    "db:setup": "rm -f prisma/dev.db prisma/dev.db-journal && for file in prisma/migrations/*/migration.sql; do prisma db execute --file \"$file\" --schema prisma/schema.prisma; done && prisma generate",
+    "db:migrate": "for file in prisma/migrations/*/migration.sql; do prisma db execute --file \"$file\" --schema prisma/schema.prisma; done && prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "next": "^16.2.3",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.36.0",
+    "eslint-config-next": "^16.2.3",
+    "prisma": "^6.19.3",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Transcript {
+  id        String          @id @default(cuid())
+  rawText   String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  speakers  Speaker[]
+  segments  TranscriptSegment[]
+  tasks     ExtractedTask[]
+}
+
+model Speaker {
+  id           String              @id @default(cuid())
+  transcriptId String
+  name         String
+  orderIndex   Int
+  transcript   Transcript          @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  segments     TranscriptSegment[]
+
+  @@unique([transcriptId, name])
+  @@index([transcriptId, orderIndex])
+}
+
+model TranscriptSegment {
+  id           String          @id @default(cuid())
+  transcriptId String
+  speakerId    String
+  orderIndex   Int
+  text         String
+  transcript   Transcript      @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  speaker      Speaker         @relation(fields: [speakerId], references: [id], onDelete: Cascade)
+  tasks        ExtractedTask[]
+
+  @@index([transcriptId, orderIndex])
+}
+
+model ExtractedTask {
+  id             String             @id @default(cuid())
+  transcriptId   String
+  orderIndex     Int
+  title          String
+  assignee       String?
+  dueDateOrDueRaw String?
+  quote          String
+  segmentId      String?
+  transcript     Transcript         @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  segment        TranscriptSegment? @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+
+  @@index([transcriptId, orderIndex])
+}
